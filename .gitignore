@@ -1,0 +1,13 @@
+venv/
+.venv/
+env/
+for gay/
+.env
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc
+recipes.json
+.vscode/
+.idea/

@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Кулинарный Алхимик</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --card: rgba(255, 255, 255, 0.03);
+      --card-solid: #1e293b;
+      --mint: #10b981;
+      --mint-soft: rgba(16, 185, 129, 0.1);
+      --mint-light: rgba(16, 185, 129, 0.2);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.1);
+      --coral: #fca5a5;
+      --coral-soft: rgba(252, 165, 165, 0.1);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.1);
+      --text-main: #f1f5f9;
+      --text-light: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(255, 255, 255, 0.08);
+      --skeleton: rgba(255, 255, 255, 0.06);
+      --skeleton-shine: rgba(255, 255, 255, 0.12);
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fa;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-solid: #ffffff;
+      --mint-soft: #ecfdf5;
+      --mint-light: #d1fae5;
+      --blue-soft: #eff6ff;
+      --coral-soft: #fef2f2;
+      --amber-soft: #fffbeb;
+      --text-main: #1f2937;
+      --text-light: #6b7280;
+      --text-muted: #9ca3af;
+      --border: #e5e7eb;
+      --skeleton: #e5e7eb;
+      --skeleton-shine: #f3f4f6;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding-bottom: 90px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      position: relative;
+      background: var(--bg);
+      transition: background 0.3s;
+    }
+
+    .screen {
+      display: none;
+      padding: 24px 20px 20px;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .icon {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .icon-sm {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-lg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .icon-xl {
+      width: 48px;
+      height: 48px;
+    }
+
+    .skeleton {
+      background: var(--skeleton);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skeleton::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        transform: translateX(-100%);
+      }
+
+      to {
+        transform: translateX(100%);
+      }
+    }
+
+    .skeleton-line {
+      height: 14px;
+      margin-bottom: 10px;
+    }
+
+    .skeleton-line.w-40 {
+      width: 40%;
+    }
+
+    .skeleton-line.w-60 {
+      width: 60%;
+    }
+
+    .skeleton-line.w-80 {
+      width: 80%;
+    }
+
+    .skeleton-line.h-32 {
+      height: 32px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-light);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      color: var(--mint);
+      border-color: var(--mint-light);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: slideUp 0.5s ease-out forwards;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint-light);
+      box-shadow: var(--shadow);
+    }
+
+    .card:nth-child(3) {
+      animation-delay: 0.1s;
+    }
+
+    .card:nth-child(4) {
+      animation-delay: 0.2s;
+    }
+
+    .card:nth-child(5) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .stat-value span {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-goal {
+      text-align: right;
+    }
+
+    .stat-goal-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-goal-value.mint {
+      color: var(--mint);
+    }
+
+    .stat-goal-value.blue {
+      color: var(--blue);
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--skeleton);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fill-mint {
+      background: linear-gradient(90deg, var(--mint), #6ee7b7);
+    }
+
+    .fill-blue {
+      background: linear-gradient(90deg, var(--blue), #93c5fd);
+    }
+
+    .ai-hint {
+      background: linear-gradient(135deg, var(--mint-soft), var(--card));
+      border: 1px solid var(--mint-light);
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .ai-text {
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--mint);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: scale(1.02);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-action {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-action:hover {
+      border-color: var(--mint-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-action .icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-action.water .icon-wrap {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-action.food .icon-wrap {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    .ptr-indicator {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -60px);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mint);
+      z-index: 50;
+      transition: transform 0.2s;
+    }
+
+    .ptr-indicator.active {
+      transform: translate(-50%, 10px);
+    }
+
+    .ptr-indicator.spinning .icon {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--mint), #6ee7b7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      color: white;
+    }
+
+    .chat-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .chat-status {
+      font-size: 12px;
+      color: var(--mint);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .chat-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--mint);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      min-height: 300px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.45;
+      animation: messageIn 0.3s ease-out;
+      word-wrap: break-word;
+    }
+
+    @keyframes messageIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .message.ai {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+    }
+
+    .message.user {
+      background: var(--mint);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .typing-indicator {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typingBounce 1.4s infinite;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingBounce {
+
+      0%,
+      60%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.5;
+      }
+
+      30% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
+    .chat-input-area {
+      position: sticky;
+      bottom: 80px;
+      background: var(--bg);
+      padding: 12px 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 14px 18px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px var(--mint-soft);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-round {
+      width: 48px;
+      height: 48px;
+      background: var(--card-solid);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-round:hover {
+      color: var(--mint);
+      border-color: var(--mint-light);
+    }
+
+    .btn-round.primary {
+      background: var(--mint);
+      color: white;
+      border: none;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-round.primary:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-round.recording {
+      background: #ef4444;
+      color: white;
+      border: none;
+      animation: pulse 1s infinite;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .section-subtitle {
+      color: var(--text-light);
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+
+    .recipe-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      opacity: 0;
+      animation: slideUp 0.5s ease-out forwards;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint-light);
+      box-shadow: var(--shadow);
+    }
+
+    .recipe-card:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .recipe-card:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .recipe-card:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .recipe-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recipe-image.mint {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    .recipe-image.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .recipe-image.coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .recipe-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recipe-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .recipe-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .recipe-meta span {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .recipe-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .recipe-btn {
+      background: var(--mint-soft);
+      color: var(--mint);
+      border: 1px solid var(--mint-light);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .recipe-btn:hover {
+      background: var(--mint);
+      color: white;
+    }
+
+    .recipe-btn.fav {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: rgba(252, 165, 165, 0.3);
+    }
+
+    .recipe-btn.fav:hover {
+      background: var(--coral);
+      color: var(--bg);
+    }
+
+    .recipe-btn.fav.active {
+      background: var(--coral);
+      color: var(--bg);
+    }
+
+    .compare-bar {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-solid);
+      border: 1px solid var(--mint-light);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      z-index: 90;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .compare-bar.hidden {
+      display: none;
+    }
+
+    .recipe-detail-screen {
+      padding: 0 !important;
+    }
+
+    .detail-hero {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 0 0 32px 32px;
+      overflow: hidden;
+    }
+
+    .detail-hero.mint {
+      background: linear-gradient(135deg, var(--mint-soft), var(--mint-light));
+      color: var(--mint);
+    }
+
+    .detail-hero.blue {
+      background: linear-gradient(135deg, var(--blue-soft), rgba(147, 197, 253, 0.3));
+      color: var(--blue);
+    }
+
+    .detail-hero.coral {
+      background: linear-gradient(135deg, var(--coral-soft), rgba(252, 165, 165, 0.3));
+      color: var(--coral);
+    }
+
+    .btn-back {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s;
+      z-index: 10;
+      color: var(--text-main);
+    }
+
+    .btn-back:hover {
+      transform: scale(1.05);
+    }
+
+    .detail-fav {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .detail-content {
+      padding: 24px 20px 100px;
+      margin-top: -20px;
+      position: relative;
+    }
+
+    .detail-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .detail-description {
+      font-size: 15px;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .detail-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .detail-stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .detail-stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .detail-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ingredient-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ingredient-item:last-child {
+      border-bottom: none;
+    }
+
+    .ingredient-item:hover {
+      padding-left: 4px;
+    }
+
+    .ingredient-checkbox {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      color: transparent;
+    }
+
+    .ingredient-item.checked .ingredient-checkbox {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: white;
+    }
+
+    .ingredient-item.checked .ingredient-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .ingredient-text {
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      background: var(--mint-soft);
+      color: var(--mint);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 1px solid var(--mint-light);
+    }
+
+    .step-text {
+      font-size: 15px;
+      line-height: 1.5;
+      padding-top: 4px;
+    }
+
+    .btn-add-diary {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 420px;
+      padding: 16px;
+      background: var(--mint);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.5);
+      transition: all 0.2s;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-add-diary:hover {
+      transform: translateX(-50%) scale(1.02);
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: slideUp 0.5s ease-out forwards;
+    }
+
+    .chart-card:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    .chart-card:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    .chart-card:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 200px;
+    }
+
+    .chart-container.pie {
+      height: 250px;
+    }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .usage-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .usage-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .usage-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .usage-value.mint {
+      color: var(--mint);
+    }
+
+    .usage-value.blue {
+      color: var(--blue);
+    }
+
+    .usage-value.coral {
+      color: var(--coral);
+    }
+
+    .usage-value.amber {
+      color: var(--amber);
+    }
+
+    .profile-hero {
+      text-align: center;
+      padding: 20px 0 30px;
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--mint), #6ee7b7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: white;
+      margin: 0 auto 16px;
+      box-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.4);
+      overflow: hidden;
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .profile-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint-soft);
+      color: var(--mint);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+      border: 1px solid var(--mint-light);
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .profile-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 10px;
+      text-align: center;
+    }
+
+    .profile-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .profile-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .settings-label .icon {
+      color: var(--text-light);
+    }
+
+    .toggle {
+      width: 48px;
+      height: 28px;
+      background: var(--skeleton);
+      border-radius: 99px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: var(--text-light);
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+
+    .toggle.on {
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .toggle.on::after {
+      left: 23px;
+      background: white;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .achievement-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      transition: all 0.3s;
+    }
+
+    .achievement-card.unlocked {
+      border-color: var(--mint-light);
+      background: linear-gradient(135deg, var(--mint-soft), var(--card));
+    }
+
+    .achievement-card.locked {
+      opacity: 0.5;
+    }
+
+    .achievement-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--skeleton);
+      color: var(--text-muted);
+    }
+
+    .achievement-card.unlocked .achievement-icon {
+      background: var(--mint);
+      color: white;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .achievement-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .achievement-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .achievement-desc {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .achievement-progress {
+      height: 6px;
+      background: var(--skeleton);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .achievement-progress-fill {
+      height: 100%;
+      background: var(--mint);
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
+
+    .achievement-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .achievement-card.unlocked .achievement-status {
+      color: var(--mint);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      transition: all 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px var(--mint-soft);
+    }
+
+    .search-box .icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      padding: 4px;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    mark {
+      background: var(--mint-soft);
+      color: var(--mint);
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      color: var(--skeleton);
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .compare-table {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .compare-row {
+      display: flex;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .compare-row.header {
+      background: var(--bg);
+    }
+
+    .compare-cell {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .compare-cell.label {
+      flex: 1.2;
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .compare-cell.winner {
+      color: var(--mint);
+    }
+
+    .compare-cell.winner::after {
+      content: ' ★';
+    }
+
+    .compare-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-solid);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 12px 14px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-item .nav-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-item.active {
+      color: var(--mint);
+    }
+
+    .nav-item.active .nav-icon {
+      background: var(--mint-soft);
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--mint);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+      z-index: 200;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== ОНБОРДИНГ ===== */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      padding: 40px 24px;
+      overflow-y: auto;
+    }
+
+    .onboarding-overlay.active {
+      display: flex;
+    }
+
+    .onboarding-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 40px;
+      justify-content: center;
+    }
+
+    .onboarding-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--skeleton);
+      transition: all 0.3s;
+    }
+
+    .onboarding-dot.active {
+      width: 32px;
+      border-radius: 99px;
+      background: var(--mint);
+    }
+
+    .onboarding-step {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .onboarding-step.active {
+      display: flex;
+    }
+
+    .onboarding-icon {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 32px;
+      background: var(--mint-soft);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mint);
+    }
+
+    .onboarding-title {
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .onboarding-subtitle {
+      font-size: 16px;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .onboarding-form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px var(--mint-soft);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .goal-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .goal-option {
+      padding: 20px 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .goal-option:hover {
+      border-color: var(--mint-light);
+    }
+
+    .goal-option.selected {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+    }
+
+    .goal-option .icon {
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .goal-option.selected .icon {
+      color: var(--mint);
+    }
+
+    .goal-option .label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .goal-option.selected .label {
+      color: var(--mint);
+    }
+
+    .onboarding-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 24px;
+    }
+
+    .btn-onboarding {
+      flex: 1;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-onboarding.primary {
+      background: var(--mint);
+      color: white;
+      box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-onboarding.primary:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-onboarding.secondary {
+      background: var(--card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-onboarding.secondary:hover {
+      border-color: var(--mint-light);
+    }
+
+    /* Приветственный экран */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .welcome-screen.active {
+      display: flex;
+    }
+
+    .welcome-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--mint), #6ee7b7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 24px;
+      animation: scaleIn 0.5s ease-out;
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .welcome-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .welcome-subtitle {
+      font-size: 16px;
+      color: var(--text-light);
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .welcome-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 40px;
+    }
+
+    .welcome-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 8px;
+    }
+
+    .welcome-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .welcome-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    #photoInput,
+    #avatarInput {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <input type="file" id="photoInput" accept="image/*">
+  <input type="file" id="avatarInput" accept="image/*">
+
+  <!-- ===== ОНБОРДИНГ ===== -->
+  <div class="onboarding-overlay" id="onboarding">
+    <div class="onboarding-progress">
+      <div class="onboarding-dot active" data-step="0"></div>
+      <div class="onboarding-dot" data-step="1"></div>
+      <div class="onboarding-dot" data-step="2"></div>
+    </div>
+
+    <!-- Шаг 1: Имя -->
+    <div class="onboarding-step active" data-step="0">
+      <div class="onboarding-icon">
+        <svg class="icon icon-xl" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </div>
+      <div class="onboarding-title">Как тебя зовут?</div>
+      <div class="onboarding-subtitle">Мы будем обращаться к тебе по имени</div>
+      <div class="onboarding-form">
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input type="text" class="form-input" id="obName" placeholder="Например, Анна" maxlength="20">
+        </div>
+      </div>
+      <div class="onboarding-actions">
+        <button class="btn-onboarding primary" onclick="nextStep(1)">Продолжить →</button>
+      </div>
+    </div>
+
+    <!-- Шаг 2: Цель -->
+    <div class="onboarding-step" data-step="1">
+      <div class="onboarding-icon">
+        <svg class="icon icon-xl" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      </div>
+      <div class="onboarding-title">Какая у тебя цель?</div>
+      <div class="onboarding-subtitle">Мы подберём рацион под твои задачи</div>
+      <div class="onboarding-form">
+        <div class="goal-selector">
+          <div class="goal-option" data-goal="lose" onclick="selectGoal('lose')">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+              <polyline points="16 17 22 17 22 11" />
+            </svg>
+            <div class="label">Похудеть</div>
+          </div>
+          <div class="goal-option selected" data-goal="gain" onclick="selectGoal('gain')">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+            <div class="label">Набрать</div>
+          </div>
+          <div class="goal-option" data-goal="maintain" onclick="selectGoal('maintain')">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <div class="label">Держать</div>
+          </div>
+        </div>
+      </div>
+      <div class="onboarding-actions">
+        <button class="btn-onboarding secondary" onclick="prevStep(0)">← Назад</button>
+        <button class="btn-onboarding primary" onclick="nextStep(2)">Продолжить →</button>
+      </div>
+    </div>
+
+    <!-- Шаг 3: Параметры -->
+    <div class="onboarding-step" data-step="2">
+      <div class="onboarding-icon">
+        <svg class="icon icon-xl" viewBox="0 0 24 24">
+          <path d="M12 3v18" />
+          <path d="M5 7h14" />
+          <path d="M5 7l-3 7a3 3 0 0 0 6 0z" />
+          <path d="M19 7l-3 7a3 3 0 0 0 6 0z" />
+        </svg>
+      </div>
+      <div class="onboarding-title">Твои параметры</div>
+      <div class="onboarding-subtitle">Последний шаг — настроим под тебя</div>
+      <div class="onboarding-form">
+        <div class="form-group">
+          <label class="form-label">Текущий вес, кг</label>
+          <input type="number" class="form-input" id="obWeight" placeholder="68.5" step="0.1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Целевой вес, кг</label>
+          <input type="number" class="form-input" id="obGoalWeight" placeholder="73.0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Норма калорий в день</label>
+          <input type="number" class="form-input" id="obCalories" placeholder="2600">
+        </div>
+      </div>
+      <div class="onboarding-actions">
+        <button class="btn-onboarding secondary" onclick="prevStep(1)">← Назад</button>
+        <button class="btn-onboarding primary" onclick="finishOnboarding()">Завершить 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ПРИВЕТСТВИЕ ===== -->
+  <div class="welcome-screen" id="welcome">
+    <div class="welcome-avatar" id="welcomeAvatar">А</div>
+    <div class="welcome-title" id="welcomeTitle">Привет, Анна!</div>
+    <div class="welcome-subtitle">Всё настроено. Давай начнём путь к цели вместе!</div>
+    <div class="welcome-stats">
+      <div class="welcome-stat">
+        <div class="welcome-stat-value" style="color: var(--mint);" id="welcomeWeight">68.5</div>
+        <div class="welcome-stat-label">Вес, кг</div>
+      </div>
+      <div class="welcome-stat">
+        <div class="welcome-stat-value" style="color: var(--blue);" id="welcomeGoal">73.0</div>
+        <div class="welcome-stat-label">Цель, кг</div>
+      </div>
+      <div class="welcome-stat">
+        <div class="welcome-stat-value" style="color: var(--coral);" id="welcomeCal">2600</div>
+        <div class="welcome-stat-label">Ккал/день</div>
+      </div>
+    </div>
+    <button class="btn" onclick="closeWelcome()">Перейти к приложению →</button>
+  </div>
+
+  <div class="app">
+
+    <!-- ДАШБОРД -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="ptr-indicator" id="ptrIndicator">
+        <svg class="icon" viewBox="0 0 24 24">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+      </div>
+
+      <div class="topbar">
+        <div>
+          <div class="greeting" id="greetingText">Доброе утро, <span>Анна</span></div>
+          <div class="subgreeting">Твой прогресс выглядит отлично</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" onclick="switchScreen('search')" title="Поиск">
+            <svg class="icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+          <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Сменить тему">
+            <svg class="icon" viewBox="0 0 24 24" id="themeIcon">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="dashboardContent">
+        <div class="card">
+          <div class="stat-row">
+            <div>
+              <div class="stat-label">Текущий вес</div>
+              <div class="stat-value" id="dashWeight">68.5 <span>кг</span></div>
+            </div>
+            <div class="stat-goal">
+              <div class="stat-label">Цель</div>
+              <div class="stat-goal-value mint" id="dashGoal">73.0 кг</div>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill fill-mint" id="weightProgress" data-width="65%"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-row">
+            <div>
+              <div class="stat-label">Калории сегодня</div>
+              <div class="stat-value">1,820 <span>ккал</span></div>
+            </div>
+            <div class="stat-goal">
+              <div class="stat-label">Осталось</div>
+              <div class="stat-goal-value blue" id="dashCalLeft">780 ккал</div>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill fill-blue" id="calProgress" data-width="70%"></div>
+          </div>
+        </div>
+
+        <div class="card ai-hint">
+          <div class="ai-badge">
+            <svg class="icon icon-sm" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="10" rx="2" />
+              <circle cx="12" cy="5" r="2" />
+              <path d="M12 7v4" />
+              <line x1="8" y1="16" x2="8" y2="16" />
+              <line x1="16" y1="16" x2="16" y2="16" />
+            </svg>
+            ИИ-подсказка
+          </div>
+          <div class="ai-text">Привет! Заметил, что сегодня не хватает белка. Может, перекусим творожным суфле или
+            греческим йогуртом с орехами?</div>
+          <button class="btn" onclick="switchScreen('chat')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            Спросить, что поесть
+          </button>
+        </div>
+
+        <div class="quick-actions">
+          <button class="btn-action water" onclick="showToast('+250 мл воды записано'); trackEvent('water')">
+            <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg></div>
+            <div>Выпить воды</div>
+          </button>
+          <button class="btn-action food" onclick="openPhotoAnalysis()">
+            <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg></div>
+            <div>Фото еды</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЧАТ -->
+    <div class="screen" id="screen-chat">
+      <div class="chat-header">
+        <div class="chat-avatar">
+          <svg class="icon icon-lg" viewBox="0 0 24 24" style="color: white;">
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <circle cx="12" cy="5" r="2" />
+            <path d="M12 7v4" />
+            <line x1="8" y1="16" x2="8" y2="16" />
+            <line x1="16" y1="16" x2="16" y2="16" />
+          </svg>
+        </div>
+        <div>
+          <div class="chat-name">ИИ-Ассистент</div>
+          <div class="chat-status">онлайн</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="message ai">Привет! Я твой ИИ-нутрициолог. Спрашивай, что приготовить, или пришли фото еды — я
+          рассчитаю КБЖУ.</div>
+      </div>
+      <div class="chat-input-area">
+        <button class="btn-round" onclick="document.getElementById('photoInput').click()" title="Фото еды">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+        <button class="btn-round" id="voiceBtn" onclick="toggleVoice()" title="Голосовой ввод">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+            <line x1="8" y1="23" x2="16" y2="23" />
+          </svg>
+        </button>
+        <input type="text" class="chat-input" id="chat-input" placeholder="Напиши сообщение..."
+          onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="btn-round primary" onclick="sendMessage()">
+          <svg class="icon" viewBox="0 0 24 24" style="color: white;">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТЫ -->
+    <div class="screen" id="screen-recipes">
+      <div class="section-header">
+        <div class="section-title">Рецепты для тебя</div>
+        <div class="section-subtitle">Отметь галочкой, чтобы сравнить</div>
+      </div>
+      <div id="recipes-list"></div>
+    </div>
+
+    <!-- ДЕТАЛИ РЕЦЕПТА -->
+    <div class="screen recipe-detail-screen" id="screen-recipe-detail">
+      <div id="recipe-detail-content"></div>
+      <button class="btn-add-diary" onclick="addToDiary()">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" style="color: white;">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <line x1="9" y1="15" x2="15" y2="15" />
+        </svg>
+        Добавить в дневник
+      </button>
+    </div>
+
+    <!-- АНАЛИТИКА -->
+    <div class="screen" id="screen-analytics">
+      <div class="section-header">
+        <div class="section-title">Аналитика</div>
+        <div class="section-subtitle">Твой прогресс и использование</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--mint);">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg> Вес за неделю</div>
+        <div class="chart-container"><canvas id="weightChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--blue);">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg> Калории по дням</div>
+        <div class="chart-container"><canvas id="caloriesChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--coral);">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg> Макронутриенты</div>
+        <div class="chart-container pie"><canvas id="macrosChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--amber);">
+            <path d="M12 20V10" />
+            <path d="M18 20V4" />
+            <path d="M6 20v-4" />
+          </svg> Как ты пользуешься приложением</div>
+        <div class="usage-grid" id="usageGrid"></div>
+      </div>
+    </div>
+
+    <!-- ИЗБРАННОЕ -->
+    <div class="screen" id="screen-favorites">
+      <div class="section-header">
+        <div class="section-title">Избранное</div>
+        <div class="section-subtitle">Сохранённые рецепты</div>
+      </div>
+      <div id="favorites-list"></div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileAvatar" onclick="document.getElementById('avatarInput').click()"
+          style="cursor: pointer;">А</div>
+        <div class="profile-name" id="profileName">Анна</div>
+        <div class="profile-level">
+          <svg class="icon icon-sm" viewBox="0 0 24 24">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span id="profileGoalLabel">Уровень 3 · Шеф</span>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-value" style="color: var(--mint);" id="profileWeight">68.5</div>
+          <div class="profile-stat-label">Вес, кг</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value" style="color: var(--blue);" id="profileGoalW">73.0</div>
+          <div class="profile-stat-label">Цель, кг</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value" style="color: var(--coral);" id="profileCal">2600</div>
+          <div class="profile-stat-label">Ккал/день</div>
+        </div>
+      </div>
+
+      <button class="btn" style="margin-bottom: 16px;" onclick="openProfileEdit()">✏️ Редактировать профиль</button>
+
+      <div class="card" style="padding: 8px 22px;">
+        <div class="settings-row">
+          <div class="settings-label">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            Тёмная тема
+          </div>
+          <div class="toggle on" id="themeToggle" onclick="toggleTheme()"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            Уведомления
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on'); showToast('Настройки сохранены')"></div>
+        </div>
+        <div class="settings-row" onclick="switchScreen('achievements')" style="cursor: pointer;">
+          <div class="settings-label">
+            <svg class="icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="7" />
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+            </svg>
+            Достижения
+          </div>
+          <svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--text-muted);">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </div>
+        <div class="settings-row" onclick="switchScreen('favorites')" style="cursor: pointer;">
+          <div class="settings-label">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            Избранное
+          </div>
+          <svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--text-muted);">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" style="margin-top: 16px;" onclick="resetProgress()">Сбросить весь прогресс</button>
+    </div>
+
+    <!-- ДОСТИЖЕНИЯ -->
+    <div class="screen" id="screen-achievements">
+      <div class="section-header">
+        <div class="section-title">Достижения</div>
+        <div class="section-subtitle" id="achSubtitle">Открыто 0 из 8</div>
+      </div>
+      <div id="achievements-list"></div>
+    </div>
+
+    <!-- ПОИСК -->
+    <div class="screen" id="screen-search">
+      <div class="section-header">
+        <div class="section-title">Поиск рецептов</div>
+      </div>
+      <div class="search-box">
+        <svg class="icon" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Название или ингредиент..."
+          oninput="doSearch(this.value)">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="searchResults">
+        <div class="empty-state">
+          <svg class="icon" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <h3>Начни вводить текст</h3>
+          <p>Ищи по названию блюда<br>или ингредиентам</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- СРАВНЕНИЕ -->
+    <div class="screen" id="screen-compare">
+      <div class="section-header">
+        <div class="section-title">Сравнение рецептов</div>
+        <div class="section-subtitle">★ — лучший по параметру</div>
+      </div>
+      <div id="compareContent"></div>
+    </div>
+
+    <!-- РЕДАКТИРОВАНИЕ ПРОФИЛЯ -->
+    <div class="screen" id="screen-profile-edit">
+      <div class="section-header">
+        <div class="section-title">Редактировать профиль</div>
+        <div class="section-subtitle">Обнови свои данные</div>
+      </div>
+      <div class="card" style="animation: none; opacity: 1;">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Имя</label>
+          <input type="text" class="form-input" id="editName">
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Текущий вес, кг</label>
+          <input type="number" class="form-input" id="editWeight" step="0.1">
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Целевой вес, кг</label>
+          <input type="number" class="form-input" id="editGoalWeight" step="0.1">
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Норма калорий в день</label>
+          <input type="number" class="form-input" id="editCalories">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Цель</label>
+          <div class="goal-selector">
+            <div class="goal-option" data-goal="lose" onclick="selectEditGoal('lose')">
+              <svg class="icon icon-lg" viewBox="0 0 24 24">
+                <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+              </svg>
+              <div class="label">Похудеть</div>
+            </div>
+            <div class="goal-option" data-goal="gain" onclick="selectEditGoal('gain')">
+              <svg class="icon icon-lg" viewBox="0 0 24 24">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              </svg>
+              <div class="label">Набрать</div>
+            </div>
+            <div class="goal-option" data-goal="maintain" onclick="selectEditGoal('maintain')">
+              <svg class="icon icon-lg" viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <div class="label">Держать</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn" onclick="saveProfileEdit()">💾 Сохранить изменения</button>
+      <button class="btn"
+        style="background: var(--card-solid); color: var(--text-main); border: 1px solid var(--border); margin-top: 12px;"
+        onclick="switchScreen('profile')">← Отмена</button>
+    </div>
+
+    <!-- ФОТО-АНАЛИЗ -->
+    <div class="screen" id="screen-photo">
+      <div class="section-header">
+        <div class="section-title">Анализ фото</div>
+        <div class="section-subtitle">ИИ распознаёт твоё блюдо</div>
+      </div>
+      <div id="photoContent"></div>
+    </div>
+
+    <div class="compare-bar hidden" id="compareBar">
+      <span style="font-size: 14px; font-weight: 600;" id="compareCount">2 выбрано</span>
+      <button class="recipe-btn" onclick="openCompare()">Сравнить</button>
+      <button class="recipe-btn"
+        style="background: var(--skeleton); color: var(--text-muted); border-color: var(--border);"
+        onclick="clearCompare()">Сброс</button>
+    </div>
+
+    <!-- НАВИГАЦИЯ -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-screen="dashboard" onclick="switchScreen('dashboard')">
+        <div class="nav-icon"><svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg></div>
+        <div>Главная</div>
+      </button>
+      <button class="nav-item" data-screen="chat" onclick="switchScreen('chat')">
+        <div class="nav-icon"><svg class="icon" viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg></div>
+        <div>Чат</div>
+      </button>
+      <button class="nav-item" data-screen="recipes" onclick="switchScreen('recipes')">
+        <div class="nav-icon"><svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7" />
+          </svg></div>
+        <div>Рецепты</div>
+      </button>
+      <button class="nav-item" data-screen="analytics" onclick="switchScreen('analytics')">
+        <div class="nav-icon"><svg class="icon" viewBox="0 0 24 24">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg></div>
+        <div>Аналитика</div>
+      </button>
+      <button class="nav-item" data-screen="profile" onclick="switchScreen('profile')">
+        <div class="nav-icon"><svg class="icon" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg></div>
+        <div>Профиль</div>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /* ===== ДАННЫЕ ===== */
+    const recipesData = [
+      { id: 1, title: "Боул с курицей и киноа", icon: "bowl", color: "mint", description: "Идеальный сбалансированный обед для набора массы.", calories: 480, protein: 38, fat: 18, carbs: 42, time: 25, ingredients: ["Куриная грудка — 150г", "Киноа — 50г", "Авокадо — половина", "Помидоры черри — 5 шт", "Оливковое масло — 1 ч.л."], steps: ["Отварить киноа до готовности.", "Нарезать и обжарить курицу.", "Нарезать авокадо и черри.", "Собрать боул слоями.", "Полить маслом, посолить."] },
+      { id: 2, title: "Омлет с авокадо и сыром", icon: "pan", color: "blue", description: "Быстрый и сытный завтрак, богатый полезными жирами и белком.", calories: 320, protein: 22, fat: 24, carbs: 4, time: 10, ingredients: ["Яйца — 2 шт", "Молоко — 50 мл", "Авокадо — четверть", "Сыр фета — 30г", "Сливочное масло — 5г"], steps: ["Взбить яйца с молоком.", "Растопить масло на сковороде.", "Вылить смесь, готовить 2-3 мин.", "Добавить авокадо и фету.", "Сложить пополам."] },
+      { id: 3, title: "Творожное суфле с ягодами", icon: "bowl", color: "coral", description: "Лёгкий, высокобелковый перекус без сахара.", calories: 260, protein: 28, fat: 6, carbs: 24, time: 15, ingredients: ["Творог 5% — 200г", "Яйцо — 1 шт", "Банан — половина", "Замороженные ягоды — 50г", "Мёд — 1 ч.л."], steps: ["Смешать творог, яйцо, банан блендером.", "Выложить в форму, добавить ягоды.", "Запекать 12-15 мин при 180°C.", "Остудить, полить мёдом."] },
+      { id: 4, title: "Гречка с говяжьими тефтелями", icon: "pot", color: "mint", description: "Классическое сытное блюдо с железом и медленными углеводами.", calories: 510, protein: 35, fat: 16, carbs: 55, time: 40, ingredients: ["Говяжий фарш — 150г", "Гречка — 60г", "Лук — 1 шт", "Морковь — 1 шт", "Томатная паста — 1 ст.л."], steps: ["Слепить тефтели с луком.", "Обжарить с морковью и пастой.", "Тушить 20 минут.", "Отварить гречку отдельно."] },
+      { id: 5, title: "Смузи-боул Энергия", icon: "bowl", color: "blue", description: "Витаминный заряд перед тренировкой.", calories: 290, protein: 18, fat: 5, carbs: 45, time: 5, ingredients: ["Замороженный банан", "Шпинат — горсть", "Греческий йогурт — 100г", "Овсянка — 20г", "Семена чиа"], steps: ["Взбить банан, шпинат, йогурт.", "Вылить в тарелку.", "Украсить овсянкой и чиа."] },
+      { id: 6, title: "Лосось с брокколи", icon: "fish", color: "coral", description: "Источник Омега-3. Минимум усилий.", calories: 380, protein: 34, fat: 22, carbs: 8, time: 20, ingredients: ["Филе лосося — 150г", "Брокколи — 200г", "Лимонный сок", "Чеснок — 1 зубчик", "Оливковое масло"], steps: ["Выложить на противень.", "Сбрызнуть маслом и лимон.", "Посыпать чесноком.", "Запекать 15-18 мин при 200°C."] }
+    ];
+
+    const icons = {
+      bowl: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 10c0 6 4 10 8 10s8-4 8-10H4z"/><path d="M2 10h20"/></svg>',
+      pan: '<svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
+      pot: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M2 8h20"/><path d="M8 4v2"/><path d="M16 4v2"/></svg>',
+      fish: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M6.5 12c3-5 9-6 13-4-1 2-1 6 0 8-4 2-10 1-13-4z"/><circle cx="16" cy="11" r="1"/><path d="M6.5 12L2 8v8z"/></svg>',
+      fire: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      muscle: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6.5 6.5a2.5 2.5 0 1 1 5 0v11a2.5 2.5 0 1 1-5 0v-11z"/><path d="M12.5 6.5a2.5 2.5 0 1 1 5 0v11a2.5 2.5 0 1 1-5 0v-11z"/></svg>',
+      clock: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      heart: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      heartFill: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      check: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+      arrow: '<svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+      trophy: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>',
+      target: '<svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+      mic: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>',
+      camera: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+      star: '<svg class="icon icon-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      chat: '<svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      compare: '<svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="9" height="10" rx="2"/><rect x="13" y="7" width="9" height="10" rx="2"/></svg>',
+      search: '<svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    };
+
+    /* ===== СОСТОЯНИЕ ===== */
+    let currentRecipe = null;
+    let compareList = [];
+    let currentStep = 0;
+    let selectedGoal = 'gain';
+    let editGoal = 'gain';
+
+    let profile = JSON.parse(localStorage.getItem('ca_profile') || 'null');
+    let favorites = JSON.parse(localStorage.getItem('ca_favorites') || '[]');
+    let stats = JSON.parse(localStorage.getItem('ca_stats') || '{"visits":{"dashboard":0,"chat":0,"recipes":0,"analytics":0,"profile":0,"search":0,"favorites":0,"achievements":0},"messages":0,"meals":0,"water":0,"photos":0,"voice":0,"searches":0,"compares":0}');
+    let achievementsUnlocked = JSON.parse(localStorage.getItem('ca_ach') || '[]');
+
+    const achievements = [
+      { id: 'first_recipe', title: 'Первый рецепт', desc: 'Открой экран рецептов', icon: 'bowl', check: () => stats.visits.recipes > 0, progress: () => Math.min(stats.visits.recipes, 1), target: 1 },
+      { id: 'chatter', title: 'Собеседник', desc: 'Отправь 5 сообщений ИИ', icon: 'chat', check: () => stats.messages >= 5, progress: () => Math.min(stats.messages, 5), target: 5 },
+      { id: 'hydrated', title: 'Водный баланс', desc: 'Выпей воду 3 раза', icon: 'target', check: () => stats.water >= 3, progress: () => Math.min(stats.water, 3), target: 3 },
+      { id: 'photographer', title: 'Фотограф', desc: 'Проанализируй фото еды', icon: 'camera', check: () => stats.photos >= 1, progress: () => Math.min(stats.photos, 1), target: 1 },
+      { id: 'voice_master', title: 'Голос', desc: 'Используй голосовой ввод', icon: 'mic', check: () => stats.voice >= 1, progress: () => Math.min(stats.voice, 1), target: 1 },
+      { id: 'curator', title: 'Куратор', desc: 'Добавь рецепт в избранное', icon: 'heart', check: () => favorites.length >= 1, progress: () => Math.min(favorites.length, 1), target: 1 },
+      { id: 'analyst', title: 'Аналитик', desc: 'Сравни 2 рецепта', icon: 'compare', check: () => stats.compares >= 1, progress: () => Math.min(stats.compares, 1), target: 1 },
+      { id: 'explorer', title: 'Исследователь', desc: 'Посети все разделы', icon: 'star', check: () => Object.values(stats.visits).every(v => v > 0), progress: () => Object.values(stats.visits).filter(v => v > 0).length, target: 8 }
+    ];
+
+    function save() {
+      localStorage.setItem('ca_profile', JSON.stringify(profile));
+      localStorage.setItem('ca_favorites', JSON.stringify(favorites));
+      localStorage.setItem('ca_stats', JSON.stringify(stats));
+      localStorage.setItem('ca_ach', JSON.stringify(achievementsUnlocked));
+    }
+
+    function trackEvent(type) {
+      if (type === 'message') stats.messages++;
+      if (type === 'water') stats.water++;
+      if (type === 'meal') stats.meals++;
+      if (type === 'photo') stats.photos++;
+      if (type === 'voice') stats.voice++;
+      if (type === 'search') stats.searches++;
+      if (type === 'compare') stats.compares++;
+      checkAchievements(); save();
+    }
+
+    function checkAchievements() {
+      achievements.forEach(a => {
+        if (!achievementsUnlocked.includes(a.id) && a.check()) {
+          achievementsUnlocked.push(a.id);
+          showToast('🏆 Достижение: ' + a.title);
+        }
+      });
+    }
+
+    /* ===== ТЕМА ===== */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeToggle').classList.toggle('on', !isDark);
+      document.getElementById('themeIcon').innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      localStorage.setItem('ca_theme', isDark ? 'light' : 'dark');
+    }
+
+    /* ===== ОНБОРДИНГ ===== */
+    function showOnboarding() {
+      document.getElementById('onboarding').classList.add('active');
+      currentStep = 0;
+      updateOnboardingStep();
+    }
+
+    function updateOnboardingStep() {
+      document.querySelectorAll('.onboarding-step').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.onboarding-step[data-step="${currentStep}"]`).classList.add('active');
+      document.querySelectorAll('.onboarding-dot').forEach(d => d.classList.remove('active'));
+      document.querySelector(`.onboarding-dot[data-step="${currentStep}"]`).classList.add('active');
+    }
+
+    function nextStep(step) {
+      if (step === 1) {
+        const name = document.getElementById('obName').value.trim();
+        if (!name) { showToast('Введи имя'); return; }
+      }
+      currentStep = step;
+      updateOnboardingStep();
+    }
+
+    function prevStep(step) {
+      currentStep = step;
+      updateOnboardingStep();
+    }
+
+    function selectGoal(goal) {
+      selectedGoal = goal;
+      document.querySelectorAll('.goal-option[data-goal]').forEach(el => {
+        if (el.parentElement.classList.contains('goal-selector') && el.closest('.onboarding-step').dataset.step == 1) {
+          el.classList.remove('selected');
+        }
+      });
+      document.querySelector(`.onboarding-step[data-step="1"] .goal-option[data-goal="${goal}"]`).classList.add('selected');
+    }
+
+    function finishOnboarding() {
+      const name = document.getElementById('obName').value.trim();
+      const weight = parseFloat(document.getElementById('obWeight').value) || 68.5;
+      const goalWeight = parseFloat(document.getElementById('obGoalWeight').value) || 73.0;
+      const calories = parseInt(document.getElementById('obCalories').value) || 2600;
+
+      profile = {
+        name: name,
+        weight: weight,
+        goalWeight: goalWeight,
+        calories: calories,
+        goal: selectedGoal,
+        onboarded: true
+      };
+      save();
+
+      document.getElementById('onboarding').classList.remove('active');
+      showWelcome();
+    }
+
+    function showWelcome() {
+      const initial = profile.name.charAt(0).toUpperCase();
+      document.getElementById('welcomeAvatar').textContent = initial;
+      document.getElementById('welcomeTitle').textContent = `Привет, ${profile.name}!`;
+      document.getElementById('welcomeWeight').textContent = profile.weight;
+      document.getElementById('welcomeGoal').textContent = profile.goalWeight;
+      document.getElementById('welcomeCal').textContent = profile.calories;
+      document.getElementById('welcome').classList.add('active');
+    }
+
+    function closeWelcome() {
+      document.getElementById('welcome').classList.remove('active');
+      applyProfile();
+    }
+
+    /* ===== ПРИМЕНЕНИЕ ПРОФИЛЯ ===== */
+    function applyProfile() {
+      if (!profile) return;
+      const name = profile.name || 'Анна';
+      const initial = name.charAt(0).toUpperCase();
+      const hour = new Date().getHours();
+      let greeting = 'Доброе утро';
+      if (hour >= 12 && hour < 18) greeting = 'Добрый день';
+      else if (hour >= 18) greeting = 'Добрый вечер';
+
+      document.getElementById('greetingText').innerHTML = `${greeting}, <span>${name}</span>`;
+      document.getElementById('dashWeight').innerHTML = `${profile.weight} <span>кг</span>`;
+      document.getElementById('dashGoal').textContent = `${profile.goalWeight} кг`;
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profileAvatar').textContent = initial;
+      document.getElementById('profileWeight').textContent = profile.weight;
+      document.getElementById('profileGoalW').textContent = profile.goalWeight;
+      document.getElementById('profileCal').textContent = profile.calories;
+
+      const goalLabels = { lose: 'Похудение', gain: 'Набор массы', maintain: 'Поддержание' };
+      document.getElementById('profileGoalLabel').textContent = `Уровень 3 · ${goalLabels[profile.goal] || 'Шеф'}`;
+
+      const calLeft = Math.max(0, profile.calories - 1820);
+      document.getElementById('dashCalLeft').textContent = `${calLeft} ккал`;
+      const calPercent = Math.min(100, (1820 / profile.calories) * 100);
+      document.getElementById('calProgress').setAttribute('data-width', `${calPercent}%`);
+    }
+
+    /* ===== РЕДАКТИРОВАНИЕ ПРОФИЛЯ ===== */
+    function openProfileEdit() {
+      if (!profile) return;
+      document.getElementById('editName').value = profile.name;
+      document.getElementById('editWeight').value = profile.weight;
+      document.getElementById('editGoalWeight').value = profile.goalWeight;
+      document.getElementById('editCalories').value = profile.calories;
+      editGoal = profile.goal || 'gain';
+      document.querySelectorAll('#screen-profile-edit .goal-option').forEach(el => el.classList.remove('selected'));
+      document.querySelector(`#screen-profile-edit .goal-option[data-goal="${editGoal}"]`).classList.add('selected');
+      switchScreen('profile-edit');
+    }
+
+    function selectEditGoal(goal) {
+      editGoal = goal;
+      document.querySelectorAll('#screen-profile-edit .goal-option').forEach(el => el.classList.remove('selected'));
+      document.querySelector(`#screen-profile-edit .goal-option[data-goal="${goal}"]`).classList.add('selected');
+    }
+
+    function saveProfileEdit() {
+      const name = document.getElementById('editName').value.trim();
+      if (!name) { showToast('Введи имя'); return; }
+      profile.name = name;
+      profile.weight = parseFloat(document.getElementById('editWeight').value) || profile.weight;
+      profile.goalWeight = parseFloat(document.getElementById('editGoalWeight').value) || profile.goalWeight;
+      profile.calories = parseInt(document.getElementById('editCalories').value) || profile.calories;
+      profile.goal = editGoal;
+      save();
+      applyProfile();
+      showToast('Профиль обновлён');
+      switchScreen('profile');
+    }
+
+    /* ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ===== */
+    function switchScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      stats.visits[name] = (stats.visits[name] || 0) + 1;
+      checkAchievements(); save();
+
+      const nav = document.getElementById('bottom-nav');
+      const hideNav = ['recipe-detail', 'compare', 'photo', 'profile-edit'].includes(name);
+      nav.style.display = hideNav ? 'none' : 'flex';
+      document.body.style.paddingBottom = hideNav ? '0' : '90px';
+      document.getElementById('compareBar').classList.toggle('hidden', name !== 'recipes' || compareList.length < 2);
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const btn = document.querySelector(`.nav-item[data-screen="${name}"]`);
+      if (btn) btn.classList.add('active');
+
+      window.scrollTo(0, 0);
+
+      if (name === 'dashboard') animateProgress();
+      if (name === 'recipes') renderRecipes();
+      if (name === 'favorites') renderFavorites();
+      if (name === 'achievements') renderAchievements();
+      if (name === 'analytics' && !window.chartsInit) { initCharts(); window.chartsInit = true; }
+      if (name === 'analytics') renderUsage();
+    }
+
+    /* ===== СКЕЛЕТОНЫ ===== */
+    function showSkeleton(container, count) {
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const sk = document.createElement('div');
+        sk.className = 'card';
+        sk.style.animation = 'none';
+        sk.style.opacity = '1';
+        sk.innerHTML = '<div class="skeleton skeleton-line w-40"></div><div class="skeleton skeleton-line h-32 w-60" style="margin-bottom:10px"></div><div class="skeleton skeleton-line" style="height:10px"></div>';
+        container.appendChild(sk);
+      }
+    }
+
+    function animateProgress() {
+      document.querySelectorAll('.progress-fill').forEach(el => {
+        el.style.width = '0%';
+        setTimeout(() => { el.style.width = el.getAttribute('data-width'); }, 100);
+      });
+    }
+
+    /* ===== PULL TO REFRESH ===== */
+    let touchStartY = 0, pulling = false;
+    const dash = document.getElementById('screen-dashboard');
+    const ptr = document.getElementById('ptrIndicator');
+    dash.addEventListener('touchstart', e => { if (window.scrollY <= 0) { touchStartY = e.touches[0].clientY; pulling = true; } });
+    dash.addEventListener('touchmove', e => {
+      if (!pulling) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (dy > 0 && dy < 120) {
+        ptr.style.transform = `translate(-50%, ${Math.min(dy * 0.5, 50) - 60}px)`;
+        if (dy > 80) ptr.classList.add('active');
+      }
+    });
+    dash.addEventListener('touchend', e => {
+      if (ptr.classList.contains('active')) doRefresh();
+      ptr.classList.remove('active');
+      ptr.style.transform = '';
+      pulling = false;
+    });
+    function doRefresh() {
+      ptr.classList.add('spinning');
+      const content = document.getElementById('dashboardContent');
+      setTimeout(() => {
+        showSkeleton(content, 3);
+        ptr.classList.remove('spinning');
+        setTimeout(() => {
+          content.innerHTML = buildDashboardHTML();
+          animateProgress();
+          showToast('Данные обновлены');
+        }, 900);
+      }, 600);
+    }
+    function buildDashboardHTML() {
+      const name = profile ? profile.name : 'Анна';
+      return `
+    <div class="card"><div class="stat-row"><div><div class="stat-label">Текущий вес</div><div class="stat-value">${profile ? profile.weight : 68.5} <span>кг</span></div></div><div class="stat-goal"><div class="stat-label">Цель</div><div class="stat-goal-value mint">${profile ? profile.goalWeight : 73.0} кг</div></div></div><div class="progress-bar"><div class="progress-fill fill-mint" data-width="65%"></div></div></div>
+    <div class="card"><div class="stat-row"><div><div class="stat-label">Калории сегодня</div><div class="stat-value">1,820 <span>ккал</span></div></div><div class="stat-goal"><div class="stat-label">Осталось</div><div class="stat-goal-value blue">${profile ? Math.max(0, profile.calories - 1820) : 780} ккал</div></div></div><div class="progress-bar"><div class="progress-fill fill-blue" data-width="70%"></div></div></div>
+    <div class="card ai-hint"><div class="ai-badge">ИИ-подсказка</div><div class="ai-text">${name}, сегодня не хватает белка. Попробуй боул с курицей и киноа — 480 ккал, 38г белка.</div><button class="btn" onclick="switchScreen('chat')">Спросить, что поесть</button></div>
+    <div class="quick-actions"><button class="btn-action water" onclick="showToast('+250 мл воды'); trackEvent('water')"><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div><div>Выпить воды</div></button><button class="btn-action food" onclick="openPhotoAnalysis()"><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><div>Фото еды</div></button></div>`;
+    }
+
+    /* ===== РЕЦЕПТЫ ===== */
+    function renderRecipes() {
+      const list = document.getElementById('recipes-list');
+      list.innerHTML = recipesData.map(r => `
+    <div class="recipe-card" onclick="openRecipeDetail(${r.id})">
+      <div class="recipe-image ${r.color}">${icons[r.icon]}</div>
+      <div class="recipe-info">
+        <div class="recipe-name">${r.title}</div>
+        <div class="recipe-meta"><span>${icons.fire} ${r.calories}</span><span>${icons.muscle} ${r.protein}г</span><span>${icons.clock} ${r.time}м</span></div>
+        <div class="recipe-actions">
+          <button class="recipe-btn" onclick="event.stopPropagation(); openRecipeDetail(${r.id})">Открыть</button>
+          <button class="recipe-btn fav ${favorites.includes(r.id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav(${r.id})">${favorites.includes(r.id) ? icons.heartFill : icons.heart}</button>
+          <button class="recipe-btn" style="background: var(--blue-soft); color: var(--blue); border-color: var(--blue);" onclick="event.stopPropagation(); toggleCompare(${r.id})">${compareList.includes(r.id) ? '✓' : 'Сравнить'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+      updateCompareBar();
+    }
+
+    function toggleFav(id) {
+      if (favorites.includes(id)) { favorites = favorites.filter(f => f !== id); showToast('Убрано из избранного'); }
+      else { favorites.push(id); showToast('Добавлено в избранное'); }
+      checkAchievements(); save(); renderRecipes();
+    }
+
+    function toggleCompare(id) {
+      if (compareList.includes(id)) compareList = compareList.filter(c => c !== id);
+      else if (compareList.length < 3) compareList.push(id);
+      else { showToast('Максимум 3 рецепта'); return; }
+      renderRecipes();
+    }
+
+    function clearCompare() { compareList = []; renderRecipes(); }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compareBar');
+      if (compareList.length >= 2 && document.getElementById('screen-recipes').classList.contains('active')) {
+        bar.classList.remove('hidden');
+        document.getElementById('compareCount').textContent = compareList.length + ' выбрано';
+      } else bar.classList.add('hidden');
+    }
+
+    function openCompare() {
+      trackEvent('compare');
+      const items = compareList.map(id => recipesData.find(r => r.id === id));
+      const params = [
+        { key: 'calories', label: 'Ккал', best: 'min' },
+        { key: 'protein', label: 'Белки, г', best: 'max' },
+        { key: 'fat', label: 'Жиры, г', best: 'min' },
+        { key: 'carbs', label: 'Углеводы, г', best: 'min' },
+        { key: 'time', label: 'Время, мин', best: 'min' }
+      ];
+      let html = '<div class="compare-table"><div class="compare-row header"><div class="compare-cell label"></div>' + items.map(i => `<div class="compare-cell"><div class="compare-name">${i.title}</div></div>`).join('') + '</div>';
+      params.forEach(p => {
+        const vals = items.map(i => i[p.key]);
+        const bestVal = p.best === 'min' ? Math.min(...vals) : Math.max(...vals);
+        html += `<div class="compare-row"><div class="compare-cell label">${p.label}</div>` + items.map(i => `<div class="compare-cell ${i[p.key] === bestVal ? 'winner' : ''}">${i[p.key]}</div>`).join('') + '</div>';
+      });
+      html += '</div>';
+      html += `<button class="btn" style="background: var(--card-solid); color: var(--text-main); border: 1px solid var(--border);" onclick="switchScreen('recipes')">← К рецептам</button>`;
+      document.getElementById('compareContent').innerHTML = html;
+      switchScreen('compare');
+    }
+
+    /* ===== ДЕТАЛИ ===== */
+    function openRecipeDetail(id) {
+      currentRecipe = recipesData.find(r => r.id === id);
+      if (!currentRecipe) return;
+      document.getElementById('recipe-detail-content').innerHTML = `
+    <div class="detail-hero ${currentRecipe.color}">
+      <button class="btn-back" onclick="switchScreen('recipes')">${icons.arrow}</button>
+      <button class="btn-back detail-fav" onclick="toggleFav(${id}); openRecipeDetail(${id})" style="color: ${favorites.includes(id) ? 'var(--coral)' : 'inherit'}">${favorites.includes(id) ? icons.heartFill : icons.heart}</button>
+      ${icons[currentRecipe.icon].replace('icon-lg', 'icon-xl')}
+    </div>
+    <div class="detail-content">
+      <h1 class="detail-title">${currentRecipe.title}</h1>
+      <p class="detail-description">${currentRecipe.description}</p>
+      <div class="detail-stats">
+        <div class="detail-stat"><div class="detail-stat-value">${currentRecipe.calories}</div><div class="detail-stat-label">Ккал</div></div>
+        <div class="detail-stat"><div class="detail-stat-value">${currentRecipe.protein}г</div><div class="detail-stat-label">Белки</div></div>
+        <div class="detail-stat"><div class="detail-stat-value">${currentRecipe.fat}г</div><div class="detail-stat-label">Жиры</div></div>
+        <div class="detail-stat"><div class="detail-stat-value">${currentRecipe.carbs}г</div><div class="detail-stat-label">Углев.</div></div>
+      </div>
+      <div class="detail-section"><div class="detail-section-title">Ингредиенты</div>${currentRecipe.ingredients.map(ing => `<div class="ingredient-item" onclick="this.classList.toggle('checked')"><div class="ingredient-checkbox">${icons.check}</div><div class="ingredient-text">${ing}</div></div>`).join('')}</div>
+      <div class="detail-section"><div class="detail-section-title">Приготовление</div>${currentRecipe.steps.map((s, i) => `<div class="step-item"><div class="step-number">${i + 1}</div><div class="step-text">${s}</div></div>`).join('')}</div>
+    </div>`;
+      switchScreen('recipe-detail');
+    }
+
+    function addToDiary() {
+      if (!currentRecipe) return;
+      trackEvent('meal');
+      showToast(`"${currentRecipe.title}" добавлен в дневник`);
+      switchScreen('dashboard');
+    }
+
+    /* ===== ИЗБРАННОЕ ===== */
+    function renderFavorites() {
+      const list = document.getElementById('favorites-list');
+      if (favorites.length === 0) {
+        list.innerHTML = `<div class="empty-state">${icons.heart}<h3>Пока пусто</h3><p>Отмечай рецепты сердечком,<br>чтобы они появились здесь</p><button class="btn" style="margin-top:20px" onclick="switchScreen('recipes')">Смотреть рецепты</button></div>`;
+        return;
+      }
+      list.innerHTML = favorites.map(id => recipesData.find(r => r.id === id)).filter(Boolean).map(r => `
+    <div class="recipe-card" onclick="openRecipeDetail(${r.id})">
+      <div class="recipe-image ${r.color}">${icons[r.icon]}</div>
+      <div class="recipe-info"><div class="recipe-name">${r.title}</div><div class="recipe-meta"><span>${icons.fire} ${r.calories}</span><span>${icons.muscle} ${r.protein}г</span></div></div>
+      <button class="recipe-btn fav active" onclick="event.stopPropagation(); toggleFav(${r.id}); renderFavorites()">${icons.heartFill}</button>
+    </div>`).join('');
+    }
+
+    /* ===== ДОСТИЖЕНИЯ ===== */
+    function renderAchievements() {
+      const unlocked = achievements.filter(a => achievementsUnlocked.includes(a.id)).length;
+      document.getElementById('achSubtitle').textContent = `Открыто ${unlocked} из ${achievements.length}`;
+      document.getElementById('achievements-list').innerHTML = achievements.map(a => {
+        const isUnlocked = achievementsUnlocked.includes(a.id);
+        const prog = a.progress(), target = a.target;
+        return `<div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
+      <div class="achievement-icon">${icons[a.icon]}</div>
+      <div class="achievement-info">
+        <div class="achievement-title">${a.title}</div>
+        <div class="achievement-desc">${a.desc}</div>
+        ${!isUnlocked ? `<div class="achievement-progress"><div class="achievement-progress-fill" style="width:${(prog / target) * 100}%"></div></div><div class="achievement-status">${prog} / ${target}</div>` : `<div class="achievement-status">✓ Открыто</div>`}
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    /* ===== ПОИСК ===== */
+    function doSearch(q) {
+      const clearBtn = document.getElementById('searchClear');
+      clearBtn.classList.toggle('visible', q.length > 0);
+      const res = document.getElementById('searchResults');
+      if (!q.trim()) { res.innerHTML = `<div class="empty-state">${icons.search}<h3>Начни вводить текст</h3><p>Ищи по названию блюда<br>или ингредиентам</p></div>`; return; }
+      trackEvent('search');
+      const query = q.toLowerCase();
+      const found = recipesData.filter(r => r.title.toLowerCase().includes(query) || r.ingredients.some(i => i.toLowerCase().includes(query)));
+      if (found.length === 0) { res.innerHTML = `<div class="empty-state">${icons.search}<h3>Ничего не найдено</h3><p>Попробуй другой запрос</p></div>`; return; }
+      res.innerHTML = found.map(r => {
+        const hl = t => t.replace(new RegExp(`(${q})`, 'gi'), '<mark>$1</mark>');
+        return `<div class="recipe-card" onclick="openRecipeDetail(${r.id})">
+      <div class="recipe-image ${r.color}">${icons[r.icon]}</div>
+      <div class="recipe-info"><div class="recipe-name">${hl(r.title)}</div><div class="recipe-meta"><span>${icons.fire} ${r.calories}</span><span>${icons.muscle} ${r.protein}г</span><span>${icons.clock} ${r.time}м</span></div></div>
+    </div>`;
+      }).join('');
+    }
+    function clearSearch() { document.getElementById('searchInput').value = ''; doSearch(''); }
+
+    /* ===== ГОЛОСОВОЙ ВВОД ===== */
+    let recognition = null, recording = false;
+    function toggleVoice() {
+      const btn = document.getElementById('voiceBtn');
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { showToast('Голосовой ввод не поддерживается'); return; }
+      if (recording) { recognition.stop(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SR();
+      recognition.lang = 'ru-RU';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onstart = () => { recording = true; btn.classList.add('recording'); showToast('Слушаю...'); };
+      recognition.onresult = e => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('chat-input').value = text;
+        trackEvent('voice');
+        sendMessage();
+      };
+      recognition.onerror = () => { showToast('Не расслышал, попробуй ещё'); };
+      recognition.onend = () => { recording = false; btn.classList.remove('recording'); };
+      recognition.start();
+    }
+
+    /* ===== ФОТО ===== */
+    function openPhotoAnalysis() { document.getElementById('photoInput').click(); }
+    document.getElementById('photoInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => analyzePhoto(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+    function analyzePhoto(dataUrl) {
+      trackEvent('photo');
+      switchScreen('photo');
+      const content = document.getElementById('photoContent');
+      content.innerHTML = `
+    <div style="border-radius:20px; overflow:hidden; margin-bottom:16px; border:1px solid var(--border);">
+      <img src="${dataUrl}" style="width:100%; max-height:260px; object-fit:cover; display:block;">
+    </div>
+    <div class="card" style="animation:none; opacity:1;"><div class="skeleton skeleton-line w-40"></div><div class="skeleton skeleton-line w-80"></div><div class="skeleton skeleton-line w-60"></div></div>`;
+      setTimeout(() => {
+        const fake = recipesData[Math.floor(Math.random() * recipesData.length)];
+        content.innerHTML = `
+      <div style="border-radius:20px; overflow:hidden; margin-bottom:16px; border:1px solid var(--border);">
+        <img src="${dataUrl}" style="width:100%; max-height:260px; object-fit:cover; display:block;">
+      </div>
+      <div class="card" style="animation:none; opacity:1;">
+        <div class="ai-badge">🔍 Распознано</div>
+        <div style="font-size:16px; font-weight:700; margin-bottom:8px;">${fake.title}</div>
+        <div class="recipe-meta" style="margin-bottom:16px;"><span>${icons.fire} ${fake.calories} ккал</span><span>${icons.muscle} ${fake.protein}г белка</span><span>${icons.clock} ${fake.time} мин</span></div>
+        <div style="font-size:14px; color:var(--text-light); margin-bottom:16px;">ИИ определил состав блюда и рассчитал КБЖУ. Добавь в дневник, чтобы обновить статистику.</div>
+        <button class="btn" onclick="addToDiaryFromPhoto(${fake.id})">Добавить в дневник</button>
+      </div>
+      <button class="btn" style="background: var(--card-solid); color: var(--text-main); border:1px solid var(--border); margin-top:8px;" onclick="switchScreen('dashboard')">← Назад</button>`;
+      }, 1800);
+    }
+    function addToDiaryFromPhoto(id) { currentRecipe = recipesData.find(r => r.id === id); addToDiary(); }
+
+    /* ===== АВАТАР ===== */
+    document.getElementById('avatarInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const av = document.getElementById('profileAvatar');
+        av.innerHTML = `<img src="${ev.target.result}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+        localStorage.setItem('ca_avatar', ev.target.result);
+        showToast('Аватар обновлён');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* ===== АНАЛИТИКА ===== */
+    function renderUsage() {
+      const total = Object.values(stats.visits).reduce((a, b) => a + b, 0);
+      document.getElementById('usageGrid').innerHTML = `
+    <div class="usage-item"><div class="usage-value mint">${total}</div><div class="usage-label">Открытий экранов</div></div>
+    <div class="usage-item"><div class="usage-value blue">${stats.messages}</div><div class="usage-label">Сообщений ИИ</div></div>
+    <div class="usage-item"><div class="usage-value coral">${stats.meals}</div><div class="usage-label">Приёмов пищи</div></div>
+    <div class="usage-item"><div class="usage-value amber">${stats.water}</div><div class="usage-label">Стаканов воды</div></div>
+    <div class="usage-item"><div class="usage-value mint">${favorites.length}</div><div class="usage-label">В избранном</div></div>
+    <div class="usage-item"><div class="usage-value blue">${achievementsUnlocked.length}</div><div class="usage-label">Достижений</div></div>`;
+    }
+
+    /* ===== ЧАТ ===== */
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const messages = document.getElementById('chat-messages');
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.textContent = text;
+      messages.appendChild(userMsg);
+      input.value = '';
+      trackEvent('message');
+
+      const typing = document.createElement('div');
+      typing.className = 'message ai typing-indicator';
+      typing.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+      messages.appendChild(typing);
+      messages.scrollTop = messages.scrollHeight;
+
+      setTimeout(() => {
+        typing.remove();
+        const ai = document.createElement('div');
+        ai.className = 'message ai';
+        ai.textContent = getAIResponse(text);
+        messages.appendChild(ai);
+        messages.scrollTop = messages.scrollHeight;
+      }, 1400);
+    }
+
+    function getAIResponse(text) {
+      const l = text.toLowerCase();
+      const name = profile ? profile.name : 'друг';
+      if (l.includes('поест') || l.includes('приготов')) return `${name}, советую боул с курицей и киноа — 480 ккал и 38г белка. Открой вкладку "Рецепты", там ещё 5 вариантов.`;
+      if (l.includes('белок')) return 'Творог, яйца, куриная грудка, лосось — лидеры по белку. Могу показать рецепты?';
+      if (l.includes('набрать') || l.includes('масс')) return 'Для набора массы нужен профицит 300-500 ккал. Сложные углеводы + белок + полезные жиры. Составлю меню?';
+      if (l.includes('привет')) return `Привет, ${name}! Чем помочь — рецепт или расчёт калорий?`;
+      if (l.includes('фото')) return 'Пришли фото блюда кнопкой камеры — я распознаю и рассчитаю КБЖУ.';
+      return 'Интересный вопрос! Спроси "что поесть", "как набрать массу" или пришли фото еды.';
+    }
+
+    /* ===== TOAST ===== */
+    function showToast(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* ===== СБРОС ===== */
+    function resetProgress() {
+      if (!confirm('Сбросить весь прогресс, избранное и достижения?')) return;
+      localStorage.clear();
+      profile = null;
+      stats = { visits: { dashboard: 0, chat: 0, recipes: 0, analytics: 0, profile: 0, search: 0, favorites: 0, achievements: 0 }, messages: 0, meals: 0, water: 0, photos: 0, voice: 0, searches: 0, compares: 0 };
+      favorites = []; achievementsUnlocked = []; compareList = [];
+      document.getElementById('profileAvatar').innerHTML = 'А';
+      showToast('Прогресс сброшен');
+      setTimeout(() => showOnboarding(), 500);
+    }
+
+    /* ===== ГРАФИКИ ===== */
+    function initCharts() {
+      const tickColor = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+      const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+      new Chart(document.getElementById('weightChart'), {
+        type: 'line',
+        data: { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], datasets: [{ data: [67.8, 68, 68.2, 68.1, 68.3, 68.4, 68.5], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 3, tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#10b981' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 67, max: 69, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } } }
+      });
+      new Chart(document.getElementById('caloriesChart'), {
+        type: 'bar',
+        data: { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], datasets: [{ data: [1950, 1820, 2100, 1750, 1890, 2200, 1820], backgroundColor: '#3b82f6', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } } }
+      });
+      new Chart(document.getElementById('macrosChart'), {
+        type: 'doughnut',
+        data: { labels: ['Белки', 'Жиры', 'Углеводы'], datasets: [{ data: [90, 60, 220], backgroundColor: ['#10b981', '#f59e0b', '#3b82f6'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 15, color: tickColor } } } }
+      });
+    }
+
+    /* ===== СТАРТ ===== */
+    (function init() {
+      const savedTheme = localStorage.getItem('ca_theme');
+      if (savedTheme === 'light') toggleTheme();
+      const savedAv = localStorage.getItem('ca_avatar');
+      if (savedAv) document.getElementById('profileAvatar').innerHTML = `<img src="${savedAv}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+
+      renderRecipes();
+      setTimeout(animateProgress, 200);
+      checkAchievements(); save();
+
+      // Показываем онбординг при первом входе
+      if (!profile || !profile.onboarded) {
+        showOnboarding();
+      } else {
+        applyProfile();
+      }
+    })();
+  </script>
+</body>
+
+</html>
