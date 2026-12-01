@@ -1,0 +1,15 @@
+# Кулинарный Алхимик
+Школьный проект. Я делаю backend на Python/Flask.
+
+- Сервер: qwe/backend/app.py, порт 5000
+- База: SQLite database.db, таблица recipes, 39447 рецептов
+- Колонки: id, title, ingredients (JSON), instructions (обычный текст), calories, protein, fat, carbs, tags (JSON)
+- ИИ: GigaChat-2-Max через библиотеку gigachat, ключ в .env
+- В ИИ передаём только 25 рецептов из SQL-выборки, НЕ всю базу
+
+Нельзя:
+- коммитить .env и database.db
+- убирать app.json.ensure_ascii = False
+- убирать fallback в /api/chat
+- использовать dict(row) для sqlite3.Row — падает на Python 3.13, только dict(zip(row.keys(), row))
+- SQL к recipes без LIMIT
