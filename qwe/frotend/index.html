@@ -3317,9 +3317,13 @@
     function dayDiff(a, b) { return Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5) }
     function plural(n, a, b, c) { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c }
 
-    const DEF = { theme: 'light', api: 'http://127.0.0.1:5000', forceLocal: false, goal: 'gain', goalCal: 2600, targets: { protein: 150, fat: 80, carbs: 320 }, weightGoal: 73, activeDate: today(), meals: {}, weights: {}, chat: [], savedViews: [], pantry: {}, activeView: 'overview' };
+    const DEF = { theme: 'light', api: (location.protocol.startsWith('http') ? location.origin : 'http://127.0.0.1:5000'), forceLocal: false, goal: 'gain', goalCal: 2600, targets: { protein: 150, fat: 80, carbs: 320 }, weightGoal: 73, activeDate: today(), meals: {}, weights: {}, chat: [], savedViews: [], pantry: {}, activeView: 'overview' };
     let S = load();
     function load() { try { const r = localStorage.getItem(KEY); if (r) { const p = JSON.parse(r); return Object.assign({}, DEF, p, { targets: Object.assign({}, DEF.targets, p.targets || {}) }) } } catch (e) { } return JSON.parse(JSON.stringify(DEF)) }
+    // Серверное подключение — основной режим: принудительно включаем его,
+    // даже если в сохранённых настройках когда-то был включён локальный режим.
+    if (S.forceLocal) { S.forceLocal = false; save() }
+    if (!S.api || !/^https?:\/\//i.test(S.api)) S.api = DEF.api
     let svT = null;
     function save() { clearTimeout(svT); svT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }, 140) }
 
@@ -3367,13 +3371,22 @@
     async function ping(notify) {
       if (S.forceLocal) { setOnline(false); renderAll(); if (notify) toast('Включён локальный режим'); return }
       try {
-        const d = await apiFetch('/', { timeout: 3500 });
+        // /api/ping отвечает всегда (даже когда главная страница отдаёт HTML),
+        // поэтому проверка связи идёт через него, а не через "/"
+        const d = await apiFetch('/api/ping', { timeout: 3500 });
         R.total = d.recipes_count || d.total || R.total; R.model = d.model || 'GigaChat';
         setOnline(true); await pullRecipes();
         if (notify) toast('Сервер доступен · ' + nf(R.total) + ' рецептов');
-      } catch (e) { setOnline(false); if (notify) toast('Сервер не ответил. Приложение продолжает работать на встроенной базе.', 'warn') }
+      } catch (e) {
+        setOnline(false);
+        if (notify) toast('Сервер не отвечает по адресу ' + S.api + '. Проверьте, что backend запущен (python app.py). Приложение временно работает на встроенной базе.', 'warn');
+        else console.warn('[server] ping failed:', e && e.message, 'url=', S.api);
+      }
       renderAll();
     }
+    // Если сервер ещё не поднялся — автоматически перепроверяем связь каждые 8 секунд,
+    // чтобы приложение само переключилось из локального режима в серверный.
+    setInterval(() => { if (!S.forceLocal && !R.online) ping(false) }, 8000);
     async function pullRecipes() {
       try {
         const d = await apiFetch('/api/recipes?limit=100', { timeout: 6000 });
@@ -3830,8 +3843,8 @@
   <div class="dr-sec"><h4>ДАННЫЕ</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="st-export">ВЫГРУЗИТЬ CSV</button><button class="btn sm danger" id="st-reset">СБРОСИТЬ ВСЕ ДАННЫЕ</button></div><div class="formerr" id="st-resetmsg"></div></div>`;
       const paintMode = () => {
         $('#st-mode').innerHTML = R.online
-          ? 'Подключено к серверу. Рецепты и ответы ассистента приходят из вашей базы и модели.'
-          : 'Локальный режим — штатный вариант работы. Приложение использует встроенную базу рецептов и собственный подбор блюд, сервер не требуется. Данные сохраняются в этом браузере.';
+          ? 'Подключено к серверу (' + esc(S.api) + '). Рецепты и ответы ассистента приходят из вашей базы и GigaChat.'
+          : 'Локальный режим активен: сервер по адресу ' + esc(S.api) + ' недоступен. Как только запустите backend (python app.py), приложение само переключится на серверное подключение. Данные при этом сохраняются в этом браузере.';
         $('#st-src').textContent = R.online ? 'сервер' : 'встроенная база';
         $('#st-count').textContent = nf(R.total);
         $('#st-model').textContent = R.online ? R.model : 'локальный подбор';
