@@ -3664,7 +3664,7 @@
           const d = await apiFetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            bbody: JSON.stringify({
+            body: JSON.stringify({
               message: text,
               goal: (S.goal && S.goal !== 'gain') ? S.goal : '',   // не шлём "gain" по умолчанию
               norms: { calories: S.goalCal || 0 }
