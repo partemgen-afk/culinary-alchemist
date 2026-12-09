@@ -3661,7 +3661,16 @@
       let out = null;
       if (R.online) {
         try {
-          const d = await apiFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, context: { goal: S.goal, caloriesLeft: Math.max(0, S.goalCal - totals(today()).calories) } }), timeout: 26000 });
+          const d = await apiFetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            bbody: JSON.stringify({
+              message: text,
+              goal: (S.goal && S.goal !== 'gain') ? S.goal : '',   // не шлём "gain" по умолчанию
+              norms: { calories: S.goalCal || 0 }
+            }),
+            timeout: 26000
+          });
           out = { text: d.reply || 'Ответ получен без текста.', recipes: (d.recipes || []).map(r => ({ id: r.id, title: r.title, calories: +r.calories || 0, protein: +r.protein || 0 })).filter(r => r.title) };
         } catch (e) { out = null }
       }
