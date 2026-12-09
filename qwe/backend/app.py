@@ -3,6 +3,10 @@ import re
 import json
 import sqlite3
 from flask import Flask, request, jsonify, send_file
+try:
+    from flask_cors import CORS
+except ImportError:
+    CORS = None
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
@@ -19,6 +23,8 @@ FRONTEND_INDEX = next((p for p in FRONTEND_CANDIDATES if os.path.exists(p)), Non
 
 app = Flask(__name__)
 app.json.ensure_ascii = False  # НЕ УБИРАТЬ
+if CORS:
+    CORS(app)
 
 GIGACHAT_KEY = os.getenv("GIGACHAT_KEY", "").strip()
 GIGACHAT_MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Max").strip()
@@ -55,11 +61,11 @@ def get_db_connection():
 
 def get_recipes_for_ai(user_message, limit=25):
     conn = get_db_connection()
-    
+
     # Извлекаем ключевые слова из запроса
-    words = [w for w in re.split(r"[^а-яёa-z0-9]+", user_message.lower()) 
+    words = [w for w in re.split(r"[^а-яёa-z0-9]+", user_message.lower())
              if len(w) > 3 and w not in STOPWORDS]
-    
+
     if words:
         conditions = []
         params = []
@@ -77,7 +83,7 @@ def get_recipes_for_ai(user_message, limit=25):
     rows = cursor.fetchall()
     if not rows:
         rows = conn.execute(
-            "SELECT id, title, ingredients, instructions, calories, protein, fat, carbs, tags FROM recipes ORDER BY RANDOM() LIMIT ?", 
+            "SELECT id, title, ingredients, instructions, calories, protein, fat, carbs, tags FROM recipes ORDER BY RANDOM() LIMIT ?",
             (limit,)
         ).fetchall()
     conn.close()
@@ -174,19 +180,22 @@ def chat():
     goal = data.get("goal", "Не указана")
     norms = data.get("norms", {})
 
-    recipes = get_recipes_for_ai(user_message, 25) # ровно 25 кандидатов, не вся база
-    recipes_text = "\n".join(
-        f"- {r['title']} (Ккал: {r['calories']}, Б: {r['protein']}, Ж: {r['fat']}, У: {r['carbs']}). "
-        f"Ингредиенты: {r['ingredients']}" for r in recipes
-    )
-    
     m = user_message.lower()
     is_greeting = any(w in m for w in ["привет","прив","здравств","хай","hello","hi","добрый","доброе","как дела","кто ты","что умеешь"])
-    has_request = any(w in m for w in ["рецепт","блюд","приготов","ужин","обед","завтрак","калор","белк","сброс","набор","поддерж","похуд","поправ","подбери","найди","хочу","дай","скинь","покажи","посовет","мясо","куриц","рыб","овощ","паста","суп","салат","творог","сыр","десерт"])
-    if is_greeting and not has_request:
-        goal = ""
-        norms = {}
-        recipes_text = ""
+    has_request = any(w in m for w in ["рецепт","рцепт","блюд","приготов","ужин","обед","завтрак","калор","белк","сброс","набор","поддерж","похуд","поправ","подбери","найди","хочу","дай","скинь","покажи","посовет","мясо","куриц","рыб","овощ","паста","суп","салат","творог","сыр","десерт"])
+
+    # Рецепты ищем ТОЛЬКО если в запросе есть явная просьба о еде.
+    # При простом приветствии список рецептов вообще НЕ попадает в промпт GigaChat.
+    recipes = []
+    recipes_text = ""
+    if has_request or not is_greeting:
+        recipes = get_recipes_for_ai(user_message, 25)  # ровно 25 кандидатов, не вся база
+        recipes_text = "\n".join(
+            f"- {r['title']} (Ккал: {r['calories']}, Б: {r['protein']}, Ж: {r['fat']}, У: {r['carbs']}). "
+            f"Ингредиенты: {r['ingredients']}" for r in recipes
+        )
+
+    print(f">>> ВХОД: '{user_message}' | goal='{goal}' | greeting={is_greeting} | request={has_request} | recipes_in_prompt={len(recipes)}")
 
     system_prompt = (
         "Ты — Кулинарный Алхимик, дружелюбный помощник.\n\n"
@@ -212,14 +221,19 @@ def chat():
                           {"role": "user", "content": user_message}],
                 temperature=0.7,
             )
+            ai_text = (response.choices[0].message.content or "").strip()
+            # ID рецептов из выдачи не показываем фронту — только текст ответа GigaChat
             return jsonify({"source": "gigachat",
-                            "text": response.choices[0].message.content,
+                            "reply": ai_text, "text": ai_text,
+                            "recipes": [],
                             "goal": goal, "norms": norms})
         except Exception as e:
             print(f"[ERROR] GigaChat: {e}")
 
     # fallback на месте — но живой, а не шаблонный
-    return jsonify({"source": "local", "text": local_answer(user_message, goal, norms),
+    fb_text = local_answer(user_message, goal, norms)
+    return jsonify({"source": "local", "reply": fb_text, "text": fb_text,
+                    "recipes": [],
                     "goal": goal, "norms": norms})
 
 if __name__ == "__main__":
