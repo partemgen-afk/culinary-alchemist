@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "database.db")
+DB_PATH = os.environ.get("DB_PATH_OVERRIDE", os.path.join(BASE_DIR, "database.db"))
 
 # фроненд ищем по нескольким возможным именам папки
 FRONTEND_CANDIDATES = [
@@ -27,7 +27,9 @@ if CORS:
     CORS(app)
 
 GIGACHAT_KEY = os.getenv("GIGACHAT_KEY", "").strip()
-GIGACHAT_MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Max").strip()
+GIGACHAT_MODEL = os.getenv("GIGACHAT_MODEL", "").strip()
+if not GIGACHAT_MODEL.startswith("GigaChat"):  # защита от мусорной системной переменной Windows
+    GIGACHAT_MODEL = "GigaChat-2-Max"
 
 giga_client = None
 AI_STATUS = "no key"
@@ -138,11 +140,31 @@ def local_answer(message, goal, norms):
             f"Под цель «{goal or 'не указана'}» вот что нашёл:\n" + "\n".join(lines) +
             "\nУточни запрос или напиши «привет» — разберёмся.")
 
+@app.after_request
+def add_cors_headers(resp):
+    # Надёжный CORS на случай, если flask-cors не установлен
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
 @app.route("/")
 def index():
     if FRONTEND_INDEX:
         return send_file(FRONTEND_INDEX)
     return jsonify({"error": "index.html не найден рядом с backend"}), 404
+
+# Фронт при «проверке связи» обращается к "/" — для запросов не из браузера
+# (curl и т.п.) оставим там JSON-заглушку с полями, которые ждёт фронт.
+@app.route("/api/ping")
+def api_ping():
+    return jsonify({
+        "status": "ok",
+        "recipes_count": db_count(),
+        "total": db_count(),
+        "model": GIGACHAT_MODEL,
+        "ai": AI_STATUS,
+    })
 
 @app.route("/health")
 def health():
@@ -168,6 +190,32 @@ def get_recipe(recipe_id):
     if row:
         return jsonify(dict(zip(row.keys(), row)))
     return jsonify({"error": "Рецепт не найден"}), 404
+
+@app.route("/api/recipes")
+def api_recipes_list():
+    try:
+        limit = min(max(int(request.args.get("limit", 100)), 1), 500)
+    except (TypeError, ValueError):
+        limit = 100
+    conn = get_db_connection()
+    try:
+        total = conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
+        rows = conn.execute(
+            "SELECT id, title, ingredients, instructions, calories, protein, fat, carbs, tags "
+            "FROM recipes ORDER BY id LIMIT ?", (limit,)
+        ).fetchall()
+    except sqlite3.OperationalError:
+        total, rows = 0, []
+    conn.close()
+    return jsonify({"recipes": [dict(zip(r.keys(), r)) for r in rows], "total": total})
+
+@app.route("/api/meal", methods=["POST", "OPTIONS"])
+def api_meal():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    # Приём пищи из дневника: принимаем и молча подтверждаем,
+    # чтобы фронт не уходил в ошибку при серверном режиме.
+    return jsonify({"ok": True})
 
 @app.route("/api/chat", methods=["POST"])
 def chat():
